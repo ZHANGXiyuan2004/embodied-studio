@@ -283,7 +283,7 @@ export const outputs = [
 export type DirectoryEntry = {
   id: string;
   name: string;
-  link?: { href: string; logo: string; title?: string };
+  link?: { href: string; logo: string; logoWidth?: number; title?: string };
 };
 
 export const partners: DirectoryEntry[] = [
@@ -319,7 +319,8 @@ export const partners: DirectoryEntry[] = [
     name: '电子科技大学立人班',
     link: {
       href: 'https://news.uestc.edu.cn/info/1004/37771.htm',
-      logo: '/partners/liren.png',
+      logo: '/partners/liren.svg',
+      logoWidth: 148,
       title: '电子科技大学栋梁工程·立人班',
     },
   },

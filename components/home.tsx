@@ -199,7 +199,7 @@ function Directory({
                   <img
                     src={base + entry.link.logo}
                     alt=""
-                    width={128}
+                    width={entry.link.logoWidth ?? 128}
                     height={40}
                   />
                   <span className="action-label link-underline">

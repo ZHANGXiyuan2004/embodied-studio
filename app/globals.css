@@ -1613,7 +1613,6 @@ dialog .actions {
   padding-block: 5px;
 }
 .partner-link img {
-  width: 128px;
   height: 40px;
   object-fit: contain;
   object-position: left center;
