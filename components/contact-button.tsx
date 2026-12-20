@@ -6,7 +6,7 @@ import { Button } from './animate-ui/primitives/buttons/button';
 import { Copy } from './animate-ui/icons/copy';
 import { Check } from './animate-ui/icons/check';
 
-export function ContactButton() {
+export function ContactButton({ label = '联系我们' }: { label?: string }) {
   const [result, setResult] = useState<'idle' | 'copied' | 'manual'>('idle');
   const manual = useRef<HTMLInputElement>(null);
   const reset = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -37,11 +37,11 @@ export function ContactButton() {
         className="lift-action hero-action contact-button"
         hoverScale={1}
         tapScale={1}
-        aria-label="联系我们"
+        aria-label={label}
         onClick={copyWeChat}
       >
         <span className="action-label link-underline">
-          {result === 'copied' ? '已复制' : '联系我们'}
+          {result === 'copied' ? '已复制' : label}
           {result === 'copied' ? (
             <Check size={16} aria-hidden="true" />
           ) : (

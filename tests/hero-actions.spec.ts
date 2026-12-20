@@ -63,9 +63,10 @@ test('首页按钮与伙伴链接上浮并从中间展开下划线，点击区�
 });
 
 test('项目标题、社区投稿及内页链接复用同一条居中展开的下划线', async ({ page }) => {
+  test.setTimeout(60_000);
   for (const [path, selectors] of [
-    ['', ['.project-card h3', '#projects .text-link', '.output-label', '.footer .link-underline']],
-    ['projects/project-1/', ['.back .link-underline', '.solid .link-underline']],
+    ['', ['.project-card h4', '#projects .text-link', '.output-label', '.footer .link-underline']],
+    ['projects/agibot-x2/', ['.back .link-underline', '.solid .link-underline']],
     ['license/', ['.text-link']],
   ] as const) {
     await page.goto(new URL(path, url).href);
@@ -124,14 +125,33 @@ test('简介展开时标题和三个入口联动上移，正文向下展开并�
   }
 });
 
+test('项目画廊按主题展示，实拍、产品图、论文插图和仿真封面均可加载', async ({ page }) => {
+  await page.goto(url + '#projects');
+  const gallery = page.getByRole('region', { name: '项目展示' });
+  await expect(gallery.getByRole('heading', { level: 3 })).toHaveText([
+    'Demo 任务演示', 'DIY 自主开发',
+  ]);
+  await expect(gallery.locator('#demo .project-card h4')).toHaveText([
+    '智元机器人共建项目', '松灵 PiPER 抓取', 'Fast-WAM × LIBERO', 'LingBot-VA × UR5',
+    'Real2SimLab', 'Robot Use Agent', '双手插销装配', 'TacCoRL 触觉反馈',
+  ]);
+  await expect(gallery.locator('#diy .project-card h4')).toHaveText([
+    '导航跟拍机器人 DIY', '轮式手机壳机器人', '中国移动「掌心云伴」', '14 自由度灵巧手',
+  ]);
+  await gallery.getByRole('link', { name: '跳到 DIY 自主开发' }).click();
+  await expect(page).toHaveURL(url + '#diy');
+  await expect(gallery.locator('#diy-title')).toBeInViewport();
+  await expect.poll(() => gallery.locator('.project-photo').evaluateAll(
+    (images) => images.filter(img => img instanceof HTMLImageElement && img.naturalWidth && img.alt).length,
+  )).toBe(13);
+  await expect(page.getByText(/图片预留位|待填写|成员 A/)).toHaveCount(0);
+});
+
 test('合作伙伴的标识均已加载，链接指向相应机构或报道', async ({ page }) => {
   await page.goto(url);
   const partners = page.locator('#partners');
-  const mentors = page.locator('#mentors');
-  const partnerBox = (await partners.boundingBox())!;
-  const mentorBox = (await mentors.boundingBox())!;
-  expect(mentorBox.y).toBeGreaterThanOrEqual(partnerBox.y + partnerBox.height - 1);
-  expect(mentorBox.width).toEqual(partnerBox.width);
+  await expect(page.locator('#mentors')).toHaveCount(0);
+  await expect(page.locator('main h2')).toHaveText(['项目展示', '活动举办', '内容产出', '合作伙伴']);
   await expect(page.getByText(/合作伙伴待补充|教师姓名待填写/)).toHaveCount(0);
   for (const [name, href] of [
     ['智元机器人', 'https://www.agibot.com/'],
@@ -149,24 +169,31 @@ test('合作伙伴的标识均已加载，链接指向相应机构或报道', as
   }
 });
 
-test('内容产出按类型显示不同图标，旧章节链接仍可用', async ({ page }) => {
+test('内容产出直接链接到指定飞书文档，旧章节链接仍可用', async ({ page }) => {
   await page.goto(new URL('#notes', url).href);
   const section = page.getByRole('region', { name: '内容产出', exact: true });
   await expect(section.getByRole('heading', { name: '内容产出' })).toBeInViewport();
-  const icons = new Set<string>();
-  for (const type of ['使用教程', '宣传视频', '活动伴礼']) {
-    const entries = section.getByRole('button', { name: new RegExp(type) });
-    expect(await entries.count()).toBeGreaterThanOrEqual(2);
-    const first = entries.first();
-    icons.add(await first.locator('.output-label svg').innerHTML());
-    await first.press('Enter');
-    await expect(first).toHaveAttribute('aria-expanded', 'true');
-    await expect(section.locator('.output-body', { hasText: '预留位' })).toBeVisible();
-    await first.press('Space');
-    await expect(first).toHaveAttribute('aria-expanded', 'false');
-    await expect(section.locator('.output-body')).toBeHidden();
+  await expect(section.getByRole('link')).toHaveCount(3);
+  for (const [name, token] of [
+    ['具身智能入门教程', 'Qx8kwPDWGiF9ZYkjjWLcQLibnSe'],
+    ['共建知识库', 'MWBpwbiTeipH5EkWVzsc1CO3nQb'],
+    ['大群干货总结', 'IoCdwFVjZiLP9LkH4cncNfTFnlb'],
+  ]) {
+    const link = section.getByRole('link', { name, exact: true });
+    await expect(link).toHaveAttribute('href', 'https://aq9xx9qvcb.feishu.cn/wiki/' + token);
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', /noopener/);
   }
-  expect(icons.size).toBe(3);
+});
+
+test('活动预告保留暂定时间，真机展示链接返回智元项目', async ({ page }) => {
+  await page.goto(url + '#events');
+  const section = page.getByRole('region', { name: '活动举办' });
+  await expect(section.getByRole('article')).toHaveCount(2);
+  await expect(section.getByRole('article').first()).toContainText('2026 年 12 月底暂定');
+  await expect(section.getByRole('article').last()).toContainText('2027 年春学期暂定');
+  await section.getByRole('link', { name: '查看共建项目' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('智元机器人共建项目');
 });
 
 test('浏览社团打开协会官网，联系我们复制工作室微信号', async ({
@@ -189,4 +216,49 @@ test('浏览社团打开协会官网，联系我们复制工作室微信号', as
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     'DeepSeekv4flash0731',
   );
+});
+
+test('实验统计与日志一致，论文和研究地图都有出处', async ({ page }) => {
+  for (const [slug, results, log] of [
+    ['fast-wam', ['97.4%', '99.8%', '96.6%', '94.8%'], 'tasks.csv'],
+    ['lingbot-ur5', ['100%', '85%', '65%'], 'trials.csv'],
+  ] as const) {
+    await page.goto(new URL('projects/' + slug + '/', url).href);
+    await expect(page.locator('.result-row strong')).toHaveText([...results]);
+    await expect(page.locator('.detail-actions a[href$="' + log + '"]')).toHaveCount(1);
+  }
+  await page.goto(new URL('projects/real2sim/', url).href);
+  await expect(page.getByRole('link', { name: 'Awesome-Real2Sim', exact: true })).toHaveAttribute(
+    'href', 'https://github.com/Real2SimHub/Awesome-Real2Sim',
+  );
+  await expect(page.getByRole('link', { name: '阅读论文' })).toHaveAttribute(
+    'href', 'https://arxiv.org/pdf/2611.34849',
+  );
+});
+
+test('仿真录像按需播放，封面和视频资源可用', async ({ page }) => {
+  for (const [slug, files] of [
+    ['robot-use-agent', ['water.mp4', 'pin.mp4']],
+    ['assembly', ['assembly.mp4']],
+  ] as const) {
+    await page.goto(new URL('projects/' + slug + '/', url).href);
+    const videos = page.locator('video');
+    await expect(videos).toHaveCount(files.length);
+    for (const [index, file] of files.entries()) {
+      const video = videos.nth(index);
+      await expect(video).toHaveAttribute('preload', 'none');
+      await expect(video).toHaveAttribute('src', new RegExp('/projects/' + file + '$'));
+      const info = await video.evaluate(async (el: HTMLVideoElement) => {
+        const img = new Image();
+        img.src = el.poster;
+        await img.decode();
+        return { controls: el.controls, autoplay: el.autoplay, src: el.src };
+      });
+      expect(info.controls).toBe(true);
+      expect(info.autoplay).toBe(false);
+      const response = await page.request.head(info.src);
+      expect(response.ok()).toBe(true);
+      expect(response.headers()['content-type']).toContain('video/mp4');
+    }
+  }
 });

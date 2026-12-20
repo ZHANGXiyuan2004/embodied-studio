@@ -31,14 +31,20 @@ test('从项目展示点击内容产出，下划线在滚动期间不会折返',
   expect(minimumScale).toBe(1);
   await expect(outputs).toHaveAttribute('aria-current', 'location');
 
+  await expect(nav.getByRole('link')).toHaveText(['项目展示', '活动举办', '内容产出', '合作伙伴']);
+  await nav.getByRole('link', { name: '活动举办' }).click();
   await nav.getByRole('link', { name: '合作伙伴' }).click();
-  await nav.getByRole('link', { name: '指导教师' }).click();
-  await expect(nav.getByRole('link', { name: '指导教师' })).toHaveAttribute(
+  await expect(nav.getByRole('link', { name: '合作伙伴' })).toHaveAttribute(
     'aria-current',
     'location',
   );
+  // The active link changes immediately, before the browser finishes its smooth scroll.
+  await expect.poll(() => page.evaluate(
+    () => document.documentElement.scrollHeight - innerHeight - scrollY,
+  )).toBeLessThan(2);
   await page.mouse.move(500, 450);
-  await page.mouse.wheel(0, -3000);
+  const height = await page.locator('body').evaluate(el => el.scrollHeight);
+  await page.mouse.wheel(0, -height);
   await expect(nav.locator('[aria-current]')).toHaveCount(0);
   await expect(nav.locator('[data-highlighted]')).toHaveCount(0);
 });

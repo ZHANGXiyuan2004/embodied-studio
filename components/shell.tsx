@@ -12,7 +12,7 @@ import { ExternalLink } from './animate-ui/icons/external-link';
 import { Layers } from './animate-ui/icons/layers';
 import { ClipboardList } from './animate-ui/icons/clipboard-list';
 import { Link2 } from './animate-ui/icons/link-2';
-import { UsersRound } from './animate-ui/icons/users-round';
+import { PartyPopper } from './animate-ui/icons/party-popper';
 import { ChevronRight } from './animate-ui/icons/chevron-right';
 import { Menu } from './animate-ui/icons/menu';
 import { X } from './animate-ui/icons/x';
@@ -94,9 +94,9 @@ export function Reveal({
 }
 const nav = [
   { id: 'projects', title: '项目展示', icon: Layers },
+  { id: 'events', title: '活动举办', icon: PartyPopper },
   { id: 'outputs', title: '内容产出', icon: ClipboardList },
   { id: 'partners', title: '合作伙伴', icon: Link2 },
-  { id: 'mentors', title: '指导教师', icon: UsersRound },
 ];
 
 function MobileNav({
@@ -111,7 +111,7 @@ function MobileNav({
   const destination = useRef<string | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const mobile = window.matchMedia('(max-width: 700px)');
+    const mobile = window.matchMedia('(max-width: 800px)');
     const closeOnDesktop = () => {
       if (!mobile.matches) setOpen(false);
     };
@@ -248,6 +248,13 @@ export function Shell({ children }: { children: ReactNode }) {
       scrollingTo.current = null;
       schedule();
     }
+    function onManualScroll() {
+      // Yield an unfinished section jump to trackpad, wheel or touch input.
+      if (scrollingTo.current) {
+        window.scrollTo({ top: window.scrollY, behavior: 'instant' });
+      }
+      resumeScrollTracking();
+    }
     function onScrollKey(event: KeyboardEvent) {
       if (
         [
@@ -273,8 +280,8 @@ export function Shell({ children }: { children: ReactNode }) {
     window.addEventListener('resize', schedule);
     window.addEventListener('hashchange', resumeScrollTracking);
     window.addEventListener('popstate', resumeScrollTracking);
-    window.addEventListener('wheel', resumeScrollTracking, { passive: true });
-    window.addEventListener('touchstart', resumeScrollTracking, {
+    window.addEventListener('wheel', onManualScroll, { passive: true });
+    window.addEventListener('touchstart', onManualScroll, {
       passive: true,
     });
     window.addEventListener('keydown', onScrollKey);
@@ -287,8 +294,8 @@ export function Shell({ children }: { children: ReactNode }) {
       window.removeEventListener('resize', schedule);
       window.removeEventListener('hashchange', resumeScrollTracking);
       window.removeEventListener('popstate', resumeScrollTracking);
-      window.removeEventListener('wheel', resumeScrollTracking);
-      window.removeEventListener('touchstart', resumeScrollTracking);
+      window.removeEventListener('wheel', onManualScroll);
+      window.removeEventListener('touchstart', onManualScroll);
       window.removeEventListener('keydown', onScrollKey);
       window.removeEventListener('pointerdown', onScrollbarPointer);
       main.removeEventListener('focusin', schedule);
@@ -375,7 +382,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <noscript>
         <style>
           {
-            '.hero-actions .contact-button{display:none}@media(max-width:800px){.mobile-navigation{display:none}.site-header .nav{display:flex;flex-wrap:wrap}.header-inner{height:auto;flex-wrap:wrap;padding-block:8px}.header-right,.nav-items{flex-wrap:wrap;max-width:100%}}.reveal,.hero-title span{opacity:1!important;transform:none!important}[data-slot="tabs-contents"]{height:auto!important}[data-slot="tabs-contents"]>div{display:block!important;transform:none!important}[data-slot="tabs-list"]{display:none!important}'
+            '.contact-button{display:none}@media(max-width:800px){.mobile-navigation{display:none}.site-header .nav{display:flex;flex-wrap:wrap}.header-inner{height:auto;flex-wrap:wrap;padding-block:8px}.header-right,.nav-items{flex-wrap:wrap;max-width:100%}}.reveal,.hero-title span{opacity:1!important;transform:none!important}[data-slot="tabs-contents"]{height:auto!important}[data-slot="tabs-contents"]>div{display:block!important;transform:none!important}[data-slot="tabs-list"]{display:none!important}'
           }
         </style>
       </noscript>

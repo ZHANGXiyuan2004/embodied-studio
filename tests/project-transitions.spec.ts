@@ -30,7 +30,8 @@ async function observeTransitions(page: Page) {
   });
 }
 
-test('三个项目的封面往返都能衔接，并停在手机可见范围内', async ({ page }) => {
+test('所有项目的封面往返都能衔接，并停在手机可见范围内', async ({ page }) => {
+  test.setTimeout(60_000);
   await page.setViewportSize({ width: 375, height: 572 });
   await observeTransitions(page);
   await page.goto(url + '#projects');
@@ -73,9 +74,9 @@ test('减少动态效果时仍可用键盘直接打开和返回', async ({ page 
   });
   await page.goto(url + '#projects');
   await page.locator('.project-card').first().press('Enter');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('项目一');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('智元机器人共建项目');
   await expect(page.locator('html')).not.toHaveAttribute('data-animated', 'yes');
   await page.getByRole('link', { name: '返回项目展示' }).press('Enter');
-  await expect(page).toHaveURL(url + '#project-1');
+  await expect(page).toHaveURL(url + '#agibot-x2');
   await expect(page.locator('html')).not.toHaveAttribute('data-animated', 'yes');
 });

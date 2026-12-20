@@ -1,3 +1,6 @@
 /equipment / 302
 /equipment/* / 302
 /inventory.json /404/ 302
+/projects/project-1/ /projects/agibot-x2/ 301
+/projects/project-2/ /projects/camera-rover/ 301
+/projects/project-3/ /projects/tactile/ 301

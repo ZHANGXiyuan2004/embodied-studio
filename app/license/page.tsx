@@ -39,6 +39,10 @@ export default function LicensePage() {
       </section>
       <section className="next-step">
         <h2>成员投稿与合作项目</h2>
+        <p>项目中的产品图、实验照片、论文插图和仿真录像由各自权利人提供或发布，具体出处与许可见下方清单。</p>
+        <ActionLink className="text-link link-underline" href={github + '/blob/main/docs/MEDIA.md'}>
+          项目影像与数据来源 <ExternalLink size={15} aria-hidden="true" />
+        </ActionLink>
         <p>
           成员保留自己对作品享有的权利。复用投稿的 Demo、论文或数据集，请先查看原项目的许可。项目未标许可、或拟议用途超出许可时，可在投稿 Issue 中联系作者。项目进入联合开发或孵化阶段时，由参与方另行约定成果归属、署名和使用范围。
         </p>

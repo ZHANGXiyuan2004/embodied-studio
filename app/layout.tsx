@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     default: `${studioName} · ${studioEnglishName}`,
     template: `%s · ${studioName}`,
   },
-  description: `${studioName}由本科生、硕士生和博士生自发组建，依托英才科协具身部探索具身智能。浏览机器人项目与原创内容，分享原型，联系团队一起验证想法。`,
+  description: `${studioName}依托电子科技大学交叉学科协会成立，开展具身智能研究与机器人开发。查看仿真演示、真机测试、原创硬件、工作室活动与开源社区学习资料。`,
   icons: { icon: base + '/icon.png?xingzhi' },
 };
 // Register before first paint so both cold loads and history restores can pair the two covers.

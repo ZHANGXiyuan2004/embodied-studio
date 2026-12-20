@@ -4,15 +4,14 @@ import { ActionLink } from './action-link';
 import { ArrowRight } from './animate-ui/icons/arrow-right';
 import { ExternalLink } from './animate-ui/icons/external-link';
 import { ClipboardList } from './animate-ui/icons/clipboard-list';
-import { Clapperboard } from './animate-ui/icons/clapperboard';
-import { PartyPopper } from './animate-ui/icons/party-popper';
+import { Layers } from './animate-ui/icons/layers';
+import { UsersRound } from './animate-ui/icons/users-round';
 import { ChevronDown } from './animate-ui/icons/chevron-down';
 import { useStudioReducedMotion } from '@/lib/use-reduced-motion';
 import { SplittingText } from './animate-ui/primitives/texts/splitting';
 import {
   Accordion,
   AccordionItem,
-  AccordionTrigger,
   AccordionContent,
 } from './animate-ui/components/radix/accordion';
 import {
@@ -26,63 +25,150 @@ import { ProjectImage } from './project-image';
 import { controlTransition, revealTransition } from '@/lib/motion';
 import {
   base,
-  projects,
+  projectGroups,
   outputs,
   partners,
-  mentors,
+  events,
   associationUrl,
   studioName,
   studioEnglishName,
   ideasFeed,
   type DirectoryEntry,
+  type Project,
 } from '@/lib/studio';
 
-const outputKinds = {
-  tutorial: { label: '使用教程', icon: ClipboardList },
-  video: { label: '宣传视频', icon: Clapperboard },
-  keepsake: { label: '活动伴礼', icon: PartyPopper },
+const outputIcons = {
+  guide: ClipboardList,
+  library: Layers,
+  digest: UsersRound,
 };
+
+function ProjectCard({ project }: { project: Project }) {
+  return (
+    <ActionLink
+      className="project-card"
+      id={project.slug}
+      href={base + '/projects/' + project.slug + '/'}
+      aria-labelledby={project.slug + '-title'}
+    >
+      <div
+        className="card-visual"
+        data-cover-peer={base + '/projects/' + project.slug + '/'}
+      >
+        <ProjectImage project={project} />
+      </div>
+      <div className="card-copy">
+        <div className="card-meta">
+          <span>{project.collection}</span>
+          <span>{project.topic}</span>
+        </div>
+        <h4 id={project.slug + '-title'} className="link-underline">{project.title}</h4>
+        <p>{project.content}</p>
+        <span className="card-link link-underline">
+          {project.clips ? '观看演示' : project.results ? '查看评测' : '查看项目'} <ArrowRight size={16} aria-hidden="true" />
+        </span>
+      </div>
+    </ActionLink>
+  );
+}
 
 function Gallery() {
   return (
-    <section id="projects" tabIndex={-1} className="section">
+    <section id="projects" tabIndex={-1} className="section" aria-labelledby="projects-title">
       <Reveal className="section-head">
         <div>
-          <p className="kicker">Project gallery</p>
-          <h2>项目展示</h2>
+          <p className="kicker" lang="en">Project gallery</p>
+          <h2 id="projects-title">项目展示</h2>
         </div>
         <ActionLink className="text-link link-underline" href={ideasFeed}>
           浏览社区投稿 <ExternalLink size={15} aria-hidden="true" />
         </ActionLink>
       </Reveal>
-      <div className="card-grid">
-        {projects.map((project) => (
-          <ActionLink
-            className="project-card"
-            id={project.slug}
-            href={base + '/projects/' + project.slug + '/'}
-            key={project.slug}
-          >
-            <div
-              className="card-visual"
-              data-cover-peer={base + '/projects/' + project.slug + '/'}
+      {projectGroups.map((group) => (
+        <section id={group.id} className="project-group" key={group.id} aria-labelledby={group.id + '-title'}>
+          <div className="group-heading">
+            <h3 id={group.id + '-title'}><span lang="en">{group.name}</span> {group.title}</h3>
+            {group.id === 'demo' && (
+              <ActionLink className="text-link link-underline" href="#diy">
+                跳到 DIY 自主开发 <ChevronDown size={15} aria-hidden="true" />
+              </ActionLink>
+            )}
+          </div>
+          <p className="gallery-intro">{group.description}</p>
+          <div className="card-grid">
+            {group.projects.map(project => <ProjectCard project={project} key={project.slug} />)}
+          </div>
+        </section>
+      ))}
+    </section>
+  );
+}
+
+function Events() {
+  return (
+    <section id="events" tabIndex={-1} className="section" aria-labelledby="events-title">
+      <Reveal className="section-head">
+        <div>
+          <p className="kicker" lang="en">Studio events</p>
+          <h2 id="events-title">活动举办</h2>
+        </div>
+      </Reveal>
+      {events.map((event) => (
+        <article className="event-row" key={event.id} id={event.id}>
+          <div className="event-schedule">
+            {event.date}
+            <small>{event.status}</small>
+          </div>
+          <div>
+            <h3>{event.title}</h3>
+            <p>{event.description}</p>
+          </div>
+          <div className="event-action">
+            {event.action === 'contact' && <ContactButton label="复制工作室微信" />}
+            {event.action === 'project' && (
+              <ActionLink className="text-link link-underline" href={base + '/projects/' + event.projectSlug + '/'}>
+                查看共建项目 <ArrowRight size={16} aria-hidden="true" />
+              </ActionLink>
+            )}
+          </div>
+        </article>
+      ))}
+    </section>
+  );
+}
+
+function Outputs() {
+  return (
+    <section id="outputs" tabIndex={-1} className="section" aria-labelledby="outputs-title">
+      <Reveal className="section-head">
+        <div>
+          <p className="kicker" lang="en">Studio resources</p>
+          <h2 id="outputs-title">内容产出</h2>
+        </div>
+        <p className="access-note">在飞书中阅读，可能需要登录</p>
+      </Reveal>
+      <div className="outputs-list">
+        {outputs.map((output) => {
+          const Icon = outputIcons[output.id];
+          return (
+            <ActionLink
+              key={output.id}
+              className="resource-link"
+              href={output.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-labelledby={output.id + '-title'}
+              aria-describedby={output.id + '-description'}
             >
-              <ProjectImage project={project} />
-            </div>
-            <div className="card-copy">
-              <h3 className="link-underline">{project.title}</h3>
-              <dl className="project-fields">
-                <dt>项目人员</dt>
-                <dd>{project.members}</dd>
-                <dt>项目内容</dt>
-                <dd>{project.content}</dd>
-              </dl>
-              <span className="card-link link-underline">
-                查看项目 <ArrowRight size={16} aria-hidden="true" />
-              </span>
-            </div>
-          </ActionLink>
-        ))}
+              <h3 className="output-label link-underline" id={output.id + '-title'}>
+                <Icon size={19} aria-hidden="true" />
+                {output.title}
+              </h3>
+              <p className="output-body" id={output.id + '-description'}>{output.body}</p>
+              <ExternalLink size={17} aria-hidden="true" />
+            </ActionLink>
+          );
+        })}
       </div>
     </section>
   );
@@ -159,6 +245,11 @@ export function Home() {
                 disableAnimation={reduced}
               />
             </h1>
+            <p className="studio-affiliation">依托电子科技大学交叉学科协会成立</p>
+            <div className="studio-stats">
+              <span><strong>700+</strong> 开源社区成员</span>
+              <span><strong>40+</strong> 核心团队成员</span>
+            </div>
             <Accordion className="intro-accordion" type="single" collapsible>
               <AccordionItem value="studio-intro">
                 <div className="hero-actions">
@@ -178,7 +269,7 @@ export function Home() {
                 </div>
                 <AccordionContent transition={reduced ? { duration: 0 } : controlTransition}>
                   <p className="studio-intro">
-                    我们是一群研究具身智能的本科生、硕士生和博士生，依托英才科协具身部组建了行知具身工作室。在这里，同学自己选题，和学长学姐一起设计机器人软硬件、动手做原型。我们希望把经过验证的项目带给真正需要它的人，也让想创业的同学有机会把原型做成产品。
+                    我们在仿真和真机上复现开源研究，探索 Real2Sim2Real、Robot Use Agent 和触觉感知。围绕 RoboMaster、嵌入式芯片与系统设计竞赛、电子设计竞赛和物联网设计竞赛，团队也开展嵌入式与运动控制设计。工作室获电子科技大学英才实验学院、生命科学与技术学院和电子科技大学杭州校友会的资源支持。
                   </p>
                 </AccordionContent>
               </AccordionItem>
@@ -188,37 +279,11 @@ export function Home() {
         <ArmScene />
       </section>
       <Gallery />
+      <Events />
       {/* Keep previously shared links to the former field-notes section working. */}
       <div id="notes" aria-hidden="true" />
-      <section id="outputs" tabIndex={-1} className="section" aria-labelledby="outputs-title">
-        <Reveal className="section-head">
-          <div>
-            <p className="kicker" lang="en">Studio works</p>
-            <h2 id="outputs-title">内容产出</h2>
-          </div>
-        </Reveal>
-        <Accordion className="outputs-list" type="single" collapsible>
-          {outputs.map((output) => {
-            const { label, icon: Icon } = outputKinds[output.kind];
-            return (
-              <AccordionItem key={output.id} value={output.id}>
-                <AccordionTrigger className="output-trigger">
-                  <span className="output-label link-underline">
-                    <Icon size={17} aria-hidden="true" />
-                    {output.title}
-                  </span>
-                  <small className="output-kind">{label}</small>
-                </AccordionTrigger>
-                <AccordionContent transition={reduced ? { duration: 0 } : controlTransition}>
-                  <p className="output-body">{output.body}</p>
-                </AccordionContent>
-              </AccordionItem>
-            );
-          })}
-        </Accordion>
-      </section>
+      <Outputs />
       <Directory id="partners" label="Partners" title="合作伙伴" entries={partners} />
-      <Directory id="mentors" label="Faculty advisors" title="指导教师" entries={mentors} />
     </main>
   );
 }
