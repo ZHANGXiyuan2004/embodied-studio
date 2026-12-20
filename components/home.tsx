@@ -269,7 +269,7 @@ export function Home() {
                 </div>
                 <AccordionContent transition={reduced ? { duration: 0 } : controlTransition}>
                   <p className="studio-intro">
-                    我们在仿真和真机上复现开源研究，探索 Real2Sim2Real、Robot Use Agent 和触觉感知。围绕 RoboMaster、嵌入式芯片与系统设计竞赛、电子设计竞赛和物联网设计竞赛，团队也开展嵌入式与运动控制设计。工作室获电子科技大学英才实验学院、生命科学与技术学院和电子科技大学杭州校友会的资源支持。
+                    工作室受电子科技大学英才实验学院、生命科学与技术学院和电子科技大学杭州校友会的资源支持。项目围绕成熟具身智能本体，在仿真和真机上进行二次开发，同时推动原创产品孵化。活动围绕 Meetup、Demo Day、Workshop 汇聚学生与独立开发者。
                   </p>
                 </AccordionContent>
               </AccordionItem>
