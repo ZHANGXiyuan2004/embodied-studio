@@ -202,44 +202,43 @@ figure {
   min-width: 0;
   container-type: inline-size;
 }
+@property --intro-progress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
 .hero-composition {
+  --intro-motion: 360ms cubic-bezier(0.4, 0, 0.25, 1);
+  --intro-progress: 0;
   inline-size: max-content;
   max-inline-size: 100%;
+  transition: --intro-progress var(--intro-motion);
+}
+.hero-composition[data-state='open'] {
+  --intro-progress: 1;
 }
 .intro-panel {
   contain: inline-size;
+  opacity: var(--intro-progress);
+  transition: visibility var(--intro-motion);
 }
 .hero-composition[data-state='closed'] .intro-panel {
-  opacity: 0;
   visibility: hidden;
 }
 @media (width > 700px) {
-  /* Reserve the paragraph's height and center just the heading while collapsed. */
+  /* The heading moves up half the revealed height while the bottom edge moves
+     down by the same amount. Keep top and translate on a single timeline. */
+  .hero-composition {
+    --intro-offset: calc((1 - var(--intro-progress)) * 50%);
+  }
   .hero-heading {
     position: relative;
-    top: 0;
-    translate: 0 0;
-    transition:
-      top var(--control-time) var(--ease-studio),
-      translate var(--control-time) var(--ease-studio);
-  }
-  .hero-composition[data-state='closed'] .hero-heading {
-    top: 50%;
-    translate: 0 -50%;
-    transition-delay: 100ms;
+    top: var(--intro-offset);
+    translate: 0 calc(-1 * var(--intro-offset));
   }
   .intro-panel {
-    clip-path: inset(0);
-    transition:
-      opacity var(--control-time) ease,
-      clip-path var(--control-time) var(--ease-studio),
-      visibility var(--control-time);
-    transition-delay: 110ms;
-  }
-  .hero-composition[data-state='closed'] .intro-panel {
-    clip-path: inset(0 0 100%);
-    transition-duration: 100ms;
-    transition-delay: 0s;
+    translate: 0 var(--intro-offset);
+    clip-path: inset(0 0 calc(2 * var(--intro-offset)));
   }
 }
 .hero-kicker {
@@ -342,10 +341,7 @@ figure {
   }
 }
 .intro-trigger svg {
-  transition: rotate var(--control-time) var(--ease-studio);
-}
-.intro-trigger[aria-expanded='true'] svg {
-  rotate: 180deg;
+  rotate: calc(180deg * var(--intro-progress));
 }
 .lift-action {
   --action-rise: 0px;
@@ -1194,9 +1190,8 @@ dialog .actions {
     display: grid;
     grid-template-rows: 1fr;
     transition:
-      grid-template-rows var(--control-time) var(--ease-studio),
-      opacity var(--control-time) ease,
-      visibility var(--control-time);
+      grid-template-rows var(--intro-motion),
+      visibility var(--intro-motion);
   }
   .intro-panel > div {
     min-height: 0;

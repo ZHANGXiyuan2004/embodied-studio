@@ -145,6 +145,44 @@ test('桌面简介上移展开且项目位置不变，手机简介原位向下�
   }
 });
 
+test('桌面简介展开和收起时标题不反跳，正文始终紧跟按钮', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(url);
+  await expect(page.locator('.hero-title span span')).toHaveCSS('opacity', '1');
+  const closedTop = (await page.locator('.hero-title').boundingBox())!.y;
+  const projectsTop = (await page.locator('#projects').boundingBox())!.y;
+  for (const opening of [true, false]) {
+    const frames = await page.evaluate(async () => {
+      const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const panel = document.querySelector('.intro-panel')!;
+      document.querySelector<HTMLButtonElement>('.intro-trigger')!.click();
+      const frames = [];
+      do {
+        await new Promise(requestAnimationFrame);
+        const { top, height } = panel.getBoundingClientRect();
+        frames.push({
+          title: box('.hero-title').top,
+          progress: Number(getComputedStyle(panel).opacity),
+          height,
+          gap: top - box('.hero-actions').bottom,
+          projects: box('#projects').top,
+        });
+      } while (document.querySelector('.hero-composition')!.getAnimations({ subtree: true }).length);
+      return frames;
+    });
+    expect(frames.some(f => f.progress > 0 && f.progress < 1)).toBe(true);
+    expect(frames.at(-1)!.progress).toBe(opening ? 1 : 0);
+    for (const [i, frame] of frames.entries()) {
+      const previous = frames[i - 1]?.progress ?? (opening ? 0 : 1);
+      expect((frame.progress - previous) * (opening ? 1 : -1)).toBeGreaterThanOrEqual(0);
+      expect(frame.title).toBeCloseTo(closedTop - frame.progress * frame.height / 2, 1);
+      expect(frame.gap).toBeCloseTo(0, 1);
+      expect(frame.projects).toBe(projectsTop);
+    }
+  }
+});
+
 test('项目画廊按主题展示，实拍、产品图、论文插图和仿真封面均可加载', async ({ page }) => {
   await page.goto(url + '#projects');
   const gallery = page.getByRole('region', { name: '项目展示' });
