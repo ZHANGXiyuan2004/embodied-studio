@@ -89,8 +89,8 @@ test('项目标题、社区投稿及内页链接复用同一条居中展开的�
   }
 });
 
-test('简介展开时标题和三个入口联动上移，正文向下展开并与中文标题等宽', async ({ page }) => {
-  for (const width of [1280, 320]) {
+test('桌面简介上移展开且项目位置不变，手机简介原位向下展开', async ({ page }) => {
+  for (const width of [1280, 1024, 701, 700, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(url);
     const intro = page.getByRole('button', { name: '工作室简介' });
@@ -104,24 +104,44 @@ test('简介展开时标题和三个入口联动上移，正文向下展开并�
     await expect(body).toBeHidden();
     const header = page.locator('.hero-kicker, .hero-title, .hero-actions .hero-action');
     const positions = () => header.evaluateAll(els => els.map(el => el.getBoundingClientRect().top));
+    const layout = () => page.locator('#studio, .arm-scene, #projects').evaluateAll(els =>
+      els.map(el => {
+        const { top, height } = el.getBoundingClientRect();
+        return [top, height];
+      }),
+    );
+    const resting = await layout();
     const initial = await positions();
     const initialBottom = (await intro.boundingBox())!.y + (await intro.boundingBox())!.height;
     await intro.press('Enter');
     await expect(intro).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator('.hero-copy').getByRole('region', { name: '工作室简介' })).toHaveCSS('opacity', '1');
+    await expect(page.locator('.hero-copy').getByRole('region', { name: '工作室简介' })).toBeVisible();
+    await expect(page.locator('.intro-panel')).toHaveCSS('opacity', '1');
     const expanded = await positions();
-    const rise = initial[0] - expanded[0];
-    expect(rise).toBeGreaterThan(12);
-    expanded.forEach((top, i) => expect(initial[i] - top).toBeCloseTo(rise, 1));
+    const open = await layout();
     const text = (await body.boundingBox())!;
     const heading = (await page.locator('.hero-title span span').boundingBox())!;
     expect(text.x).toBeCloseTo(heading.x, 1);
     expect(text.width).toBeCloseTo(heading.width, 1);
     expect(text.y + text.height).toBeGreaterThan(initialBottom);
+    if (width > 700) {
+      expect(open, String(width)).toEqual(resting);
+      const rise = initial[0] - expanded[0];
+      expect(rise).toBeGreaterThan(12);
+      expanded.forEach((top, i) => expect(initial[i] - top).toBeCloseTo(rise, 1));
+      expect(text.y + text.height).toBeLessThan(open[2][0]);
+    } else {
+      expect(expanded).toEqual(initial);
+      expect(open[1][0] - resting[1][0]).toBeCloseTo(text.height, 1);
+      expect(open[2][0] - resting[2][0]).toBeCloseTo(text.height, 1);
+      expect(text.y + text.height).toBeLessThan(open[1][0]);
+    }
+    expect(expanded[0]).toBeGreaterThanOrEqual(resting[0][0]);
     await intro.press('Space');
     await expect(intro).toHaveAttribute('aria-expanded', 'false');
     await expect(body).toBeHidden();
     await expect.poll(positions).toEqual(initial);
+    expect(await layout(), String(width)).toEqual(resting);
   }
 });
 
@@ -132,8 +152,7 @@ test('项目画廊按主题展示，实拍、产品图、论文插图和仿真�
     'Demo 任务演示', 'DIY 自主开发',
   ]);
   await expect(gallery.locator('#demo .project-card h4')).toHaveText([
-    '智元机器人共建项目', '松灵 PiPER 抓取', 'Fast-WAM × LIBERO', 'LingBot-VA × UR5',
-    'Real2SimLab', 'Robot Use Agent', '双手插销装配', 'TacCoRL 触觉反馈',
+    '智元机器人共建项目', 'Fast-WAM × LIBERO', 'TacCoRL 触觉反馈', 'LingBot-VA × UR5',
   ]);
   await expect(gallery.locator('#diy .project-card h4')).toHaveText([
     '导航跟拍机器人 DIY', '轮式手机壳机器人', '中国移动「掌心云伴」', '14 自由度灵巧手',
@@ -143,7 +162,7 @@ test('项目画廊按主题展示，实拍、产品图、论文插图和仿真�
   await expect(gallery.locator('#diy-title')).toBeInViewport();
   await expect.poll(() => gallery.locator('.project-photo').evaluateAll(
     (images) => images.filter(img => img instanceof HTMLImageElement && img.naturalWidth && img.alt).length,
-  )).toBe(13);
+  )).toBe(9);
   await expect(page.getByText(/图片预留位|待填写|成员 A/)).toHaveCount(0);
 });
 
@@ -211,14 +230,20 @@ test('浏览社团打开协会官网，联系我们复制工作室微信号', as
     'https://uestc-ia.github.io/',
   );
   const contact = page.getByRole('button', { name: '联系我们' });
+  await page.setViewportSize({ width: 320, height: 844 });
+  const projects = page.locator('#projects');
+  const before = await projects.boundingBox();
   await contact.click();
-  await expect(contact).toHaveText('已复制');
+  await expect(contact).toHaveText('已复制微信号');
+  await expect(page.locator('.hero-copy [role="status"]')).toHaveText('已复制微信号');
+  expect(await projects.boundingBox()).toEqual(before);
+  expect((await contact.boundingBox())!.y).toEqual((await page.locator('.intro-trigger').boundingBox())!.y);
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     'DeepSeekv4flash0731',
   );
 });
 
-test('实验统计与日志一致，论文和研究地图都有出处', async ({ page }) => {
+test('实验统计与日志一致，触觉项目附有演示和论文来源', async ({ page }) => {
   for (const [slug, results, log] of [
     ['fast-wam', ['97.4%', '99.8%', '96.6%', '94.8%'], 'tasks.csv'],
     ['lingbot-ur5', ['100%', '85%', '65%'], 'trials.csv'],
@@ -227,38 +252,24 @@ test('实验统计与日志一致，论文和研究地图都有出处', async ({
     await expect(page.locator('.result-row strong')).toHaveText([...results]);
     await expect(page.locator('.detail-actions a[href$="' + log + '"]')).toHaveCount(1);
   }
-  await page.goto(new URL('projects/real2sim/', url).href);
-  await expect(page.getByRole('link', { name: 'Awesome-Real2Sim', exact: true })).toHaveAttribute(
-    'href', 'https://github.com/Real2SimHub/Awesome-Real2Sim',
+  await page.goto(new URL('projects/tactile/', url).href);
+  await expect(page.getByRole('link', { name: 'TacCoRL 项目与演示', exact: true })).toHaveAttribute(
+    'href', 'https://tac-corl.github.io/',
   );
   await expect(page.getByRole('link', { name: '阅读论文' })).toHaveAttribute(
-    'href', 'https://arxiv.org/pdf/2611.34849',
+    'href', 'https://tac-corl.github.io/assets/TacCoRL_260911.pdf',
   );
 });
 
-test('仿真录像按需播放，封面和视频资源可用', async ({ page }) => {
-  for (const [slug, files] of [
-    ['robot-use-agent', ['water.mp4', 'pin.mp4']],
-    ['assembly', ['assembly.mp4']],
-  ] as const) {
-    await page.goto(new URL('projects/' + slug + '/', url).href);
-    const videos = page.locator('video');
-    await expect(videos).toHaveCount(files.length);
-    for (const [index, file] of files.entries()) {
-      const video = videos.nth(index);
-      await expect(video).toHaveAttribute('preload', 'none');
-      await expect(video).toHaveAttribute('src', new RegExp('/projects/' + file + '$'));
-      const info = await video.evaluate(async (el: HTMLVideoElement) => {
-        const img = new Image();
-        img.src = el.poster;
-        await img.decode();
-        return { controls: el.controls, autoplay: el.autoplay, src: el.src };
-      });
-      expect(info.controls).toBe(true);
-      expect(info.autoplay).toBe(false);
-      const response = await page.request.head(info.src);
-      expect(response.ok()).toBe(true);
-      expect(response.headers()['content-type']).toContain('video/mp4');
-    }
+test('Fast-WAM 两段对照录像保留双视角封面和原始录像链接', async ({ page }) => {
+  await page.goto(new URL('projects/fast-wam/', url).href);
+  const figures = page.locator('.media-gallery figure');
+  await expect(figures).toHaveCount(2);
+  for (const [i, file] of ['moka-pots.mp4', 'mug-pudding.mp4'].entries()) {
+    const figure = figures.nth(i);
+    const href = 'https://github.com/fengyixun666/Fast-WAM-LIBERO/blob/main/assets/media/' + file;
+    await expect(figure.getByRole('link', { name: '查看对照录像' })).toHaveAttribute('href', href);
+    await expect(figure.locator('a:has(img)')).toHaveAttribute('href', href);
+    await figure.locator('img').evaluate((img: HTMLImageElement) => img.decode());
   }
 });

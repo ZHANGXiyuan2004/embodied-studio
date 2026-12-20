@@ -14,11 +14,9 @@
 | 项目 | 素材和出处 |
 | --- | --- |
 | 智元机器人共建项目 | `x2.webp` 由 [JJxFile 在 MWC 2026 拍摄的 AGIBOT X2 照片](https://commons.wikimedia.org/wiki/File:AGIBOT-X2-_by_JxFile_MWC26.jpg)等比缩小并转为 WebP，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。该图展示[灵犀 X2](https://www.agibot.com.cn/products/X2)本体，工作室的取物任务处于仿真阶段。 |
-| 松灵 PiPER 抓取 | `piper.webp` 来自《行知具身工作室介绍》第 3 页，转为 WebP。[松灵 PiPER 六轴机械臂](https://www.agilex.ai/products/piper-6-dof-robotic-arm)。 |
 | Fast-WAM × LIBERO | `spatial.jpg`、`long.jpg` 来自工作室介绍第 5 页。详情中的两张双视角截图选自 [fengyixun666 的实验录像](https://github.com/fengyixun666/Fast-WAM-LIBERO/blob/d4fecea2ad781181d314c30c80939d2e89ab2024/docs/media.md)，仅截取模拟器的外部与腕部相机观测，保留原帧。 |
+| TacCoRL 触觉反馈 | 双臂交接试管和触觉实验台的图片取自 [TacCoRL 论文](#研究项目图片署名)的图 5 和图 8(a)。 |
 | LingBot-VA × UR5 | `red.jpg`、`green.jpg`、`place.jpg` 来自工作室介绍第 6 页，按红柱入盒、夹起绿柱和绿柱入盒排序。[原始录像索引](https://github.com/fengyixun666/LingBot-VA-UR5/blob/6986bbde59045799d673fb008f32914863d3967d/docs/media.md)提供 4 轮实拍与时间点，片段省略了部分等待时间。 |
-| Robot Use Agent | `water.jpg`、`pin.jpg` 来自工作室介绍第 8 页。`water.mp4` 是 DexJoCo 浇花示范回放。`pin.mp4` 为工作室《灵巧手仿真展示材料》中的四视角记录，Skydive 切换视角、启动演示，控制器执行预设轨迹。 |
-| 双手插销装配 | `assembly.jpg` 来自工作室介绍第 9 页。`assembly.mp4` 是《灵巧手仿真展示材料》中的 15 秒精华版，使用 MuJoCo、Franka 和 Allegro 四指手。站内三段录像均以 H.264 无声视频提供，保留原时序。 |
 
 ### 统计口径
 
@@ -38,14 +36,24 @@
 
 ## 研究项目图片署名
 
+**TacCoRL**　Siyu Ma、Yuqi Liang、Chang Yu 等，[《TacCoRL: Integrating Tactile Feedback into VLA via Simulation》](https://tac-corl.github.io/)，CoRL 2026。[OpenReview 论文记录](https://openreview.net/forum?id=H7b56xK590)标注 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。下列照片从项目官网提供的论文 PDF 中原样提取，未作修改。
+
+- `taccorl-fig5-handover.jpg`　[图 5 第一行第三幅](https://tac-corl.github.io/assets/TacCoRL_260911.pdf#page=6)，双臂交接试管。
+- `taccorl-figure8a.jpg`　[图 8(a)](https://tac-corl.github.io/assets/TacCoRL_260911.pdf#page=13)，AgileX PiPER 双臂实验平台与前置 RealSense D415 相机。
+
+## 过往展示素材
+
+| 项目 | 素材和出处 |
+| --- | --- |
+| 松灵 PiPER 抓取 | `piper.webp` 来自《行知具身工作室介绍》第 3 页，转为 WebP。[松灵 PiPER 六轴机械臂](https://www.agilex.ai/products/piper-6-dof-robotic-arm)。 |
+| Robot Use Agent | `water.jpg`、`pin.jpg` 来自工作室介绍第 8 页。`water.mp4` 是 DexJoCo 浇花示范回放。`pin.mp4` 为工作室《灵巧手仿真展示材料》中的四视角记录，Skydive 切换视角、启动演示，控制器执行预设轨迹。 |
+| 双手插销装配 | `assembly.jpg` 来自工作室介绍第 9 页。`assembly.mp4` 是《灵巧手仿真展示材料》中的 15 秒精华版，使用 MuJoCo、Franka 和 Allegro 四指手。站内三段录像均以 H.264 无声视频提供，保留原时序。 |
+
 **Real2SimLab 与 Awesome-Real2Sim**　Yongchang Zhang 等，[《Real2SimLab: A Unified Platform for Real-to-Simulation Transfer》](https://arxiv.org/abs/2611.34849v1)，2026。论文采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可。以下两幅图沿用论文原图，图中第三方标识及数据的来源见 [Real2SimLab NOTICE](https://github.com/Real2SimHub/Real2SimLab/blob/2cebe833f38ffa5065daba5221b918418b8159f7/NOTICE)。
 
 - `benchmarks.png`　[图 5](https://arxiv.org/html/2611.34849v1#S4.F5)，Real2SimLab 支持的评测任务。
 - `roadmap.png`　[图 3](https://arxiv.org/html/2611.34849v1#S2.F3)，Awesome-Real2Sim 整理的实景转仿真研究路线图。
 
-**TacCoRL**　Siyu Ma、Yuqi Liang、Chang Yu 等，[《TacCoRL: Integrating Tactile Feedback into VLA via Simulation》](https://tac-corl.github.io/)，CoRL 2026。[OpenReview 论文记录](https://openreview.net/forum?id=H7b56xK590)标注 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。下列照片从项目官网提供的论文 PDF 中原样提取，未作修改。
-
-- `taccorl-fig5-handover.jpg`　[图 5 第一行第三幅](https://tac-corl.github.io/assets/TacCoRL_260911.pdf#page=6)，双臂交接试管。
-- `taccorl-figure8a.jpg`　[图 8(a)](https://tac-corl.github.io/assets/TacCoRL_260911.pdf#page=13)，AgileX PiPER 双臂实验平台与前置 RealSense D415 相机。
+## 使用说明
 
 第三方图片、论文及外链录像的权利归各自作者或权利人。引用时请按原始来源的条款使用。工作室代码的权利声明不延伸到这些材料。另见 [Fast-WAM 复现仓库的来源说明](https://github.com/fengyixun666/Fast-WAM-LIBERO/blob/main/PROVENANCE.md)、[LingBot-VA 复现仓库的来源说明](https://github.com/fengyixun666/LingBot-VA-UR5/blob/main/PROVENANCE.md)与[网站依赖及标识署名](../public/third-party-notices.txt)。

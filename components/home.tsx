@@ -1,5 +1,6 @@
 'use client';
 
+import { Accordion } from 'radix-ui';
 import { ActionLink } from './action-link';
 import { ArrowRight } from './animate-ui/icons/arrow-right';
 import { ExternalLink } from './animate-ui/icons/external-link';
@@ -9,20 +10,11 @@ import { UsersRound } from './animate-ui/icons/users-round';
 import { ChevronDown } from './animate-ui/icons/chevron-down';
 import { useStudioReducedMotion } from '@/lib/use-reduced-motion';
 import { SplittingText } from './animate-ui/primitives/texts/splitting';
-import {
-  Accordion,
-  AccordionItem,
-  AccordionContent,
-} from './animate-ui/components/radix/accordion';
-import {
-  AccordionHeader,
-  AccordionTrigger as DisclosureTrigger,
-} from './animate-ui/primitives/radix/accordion';
 import { Reveal } from './shell';
 import { ContactButton } from './contact-button';
 import { ArmScene } from './arm-scene';
 import { ProjectImage } from './project-image';
-import { controlTransition, revealTransition } from '@/lib/motion';
+import { revealTransition } from '@/lib/motion';
 import {
   base,
   projectGroups,
@@ -230,52 +222,52 @@ export function Home() {
   return (
     <main className="wrap" id="main">
       <section className="hero" id="studio">
-        <div className="hero-copy">
-          <div className="hero-composition">
-            <p className="kicker hero-kicker" lang="en">
-              {studioEnglishName}
-            </p>
-            <h1 className="hero-title" aria-label={studioName}>
-              <SplittingText
-                type="lines"
-                text={[studioName]}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={revealTransition}
-                disableAnimation={reduced}
-              />
-            </h1>
-            <p className="studio-affiliation">依托电子科技大学交叉学科协会成立</p>
-            <div className="studio-stats">
-              <span><strong>700+</strong> 开源社区成员</span>
-              <span><strong>40+</strong> 核心团队成员</span>
-            </div>
-            <Accordion className="intro-accordion" type="single" collapsible>
-              <AccordionItem value="studio-intro">
-                <div className="hero-actions">
-                  <AccordionHeader>
-                    <DisclosureTrigger className="hero-action lift-action intro-trigger">
-                      <span className="action-label link-underline">
-                        工作室简介 <ChevronDown size={16} aria-hidden="true" />
-                      </span>
-                    </DisclosureTrigger>
-                  </AccordionHeader>
-                  <ActionLink className="hero-action lift-action" href={associationUrl}>
+        <Accordion.Root className="hero-copy" type="single" collapsible>
+          <Accordion.Item className="hero-composition" value="studio-intro">
+            <div className="hero-heading">
+              <p className="kicker hero-kicker" lang="en">
+                {studioEnglishName}
+              </p>
+              <h1 className="hero-title" aria-label={studioName}>
+                <SplittingText
+                  type="lines"
+                  text={[studioName]}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={revealTransition}
+                  disableAnimation={reduced}
+                />
+              </h1>
+              <p className="studio-affiliation">依托电子科技大学交叉学科协会成立</p>
+              <div className="studio-stats">
+                <span><strong>700+</strong> 开源社区成员</span>
+                <span><strong>40+</strong> 核心团队成员</span>
+              </div>
+              <div className="hero-actions">
+                <Accordion.Header>
+                  <Accordion.Trigger className="hero-action lift-action intro-trigger">
                     <span className="action-label link-underline">
-                      浏览社团 <ExternalLink size={16} aria-hidden="true" />
+                      工作室简介 <ChevronDown size={16} aria-hidden="true" />
                     </span>
-                  </ActionLink>
-                  <ContactButton />
-                </div>
-                <AccordionContent transition={reduced ? { duration: 0 } : controlTransition}>
-                  <p className="studio-intro">
-                    工作室受电子科技大学英才实验学院、生命科学与技术学院和电子科技大学杭州校友会的资源支持。项目围绕成熟具身智能本体，在仿真和真机上进行二次开发，同时推动原创产品孵化。活动围绕 Meetup、Demo Day、Workshop 汇聚学生与独立开发者。
-                  </p>
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
-          </div>
-        </div>
+                  </Accordion.Trigger>
+                </Accordion.Header>
+                <ActionLink className="hero-action lift-action" href={associationUrl}>
+                  <span className="action-label link-underline">
+                    浏览社团 <ExternalLink size={16} aria-hidden="true" />
+                  </span>
+                </ActionLink>
+                <ContactButton />
+              </div>
+            </div>
+            <div className="intro-panel">
+              <Accordion.Content forceMount>
+                <p className="studio-intro">
+                  工作室受电子科技大学英才实验学院、生命科学与技术学院和电子科技大学杭州校友会的资源支持。项目围绕成熟具身智能本体，在仿真和真机上进行二次开发，同时推动原创产品孵化。活动围绕 Meetup、<span className="whitespace-nowrap">Demo Day</span>、Workshop 汇聚学生与<span className="whitespace-nowrap">独立开发者。</span>
+                </p>
+              </Accordion.Content>
+            </div>
+          </Accordion.Item>
+        </Accordion.Root>
         <ArmScene />
       </section>
       <Gallery />

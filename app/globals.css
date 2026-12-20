@@ -176,7 +176,7 @@ figure {
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  align-items: start;
+  align-items: center;
   gap: clamp(20px, 2.2vw, 32px);
   padding: clamp(32px, 3.4vw, 50px) 0;
 }
@@ -197,25 +197,53 @@ figure {
   background: var(--accent-ink);
 }
 .hero-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
-  padding-top: clamp(30px, 6.8vw, 96px);
   container-type: inline-size;
 }
 .hero-composition {
-  --intro-rise: clamp(24px, 3vw, 38px);
   inline-size: max-content;
   max-inline-size: 100%;
-  transition: translate var(--control-time) var(--ease-studio);
 }
-.hero-composition:has(.intro-trigger[aria-expanded='true']) {
-  translate: 0 calc(-1 * var(--intro-rise));
-}
-/* The Chinese heading sets the column width, even while the paragraph opens. */
-.hero-kicker,
-.intro-accordion {
+.intro-panel {
   contain: inline-size;
 }
+.hero-composition[data-state='closed'] .intro-panel {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (width > 700px) {
+  /* Reserve the paragraph's height and center just the heading while collapsed. */
+  .hero-heading {
+    position: relative;
+    top: 0;
+    translate: 0 0;
+    transition:
+      top var(--control-time) var(--ease-studio),
+      translate var(--control-time) var(--ease-studio);
+  }
+  .hero-composition[data-state='closed'] .hero-heading {
+    top: 50%;
+    translate: 0 -50%;
+    transition-delay: 100ms;
+  }
+  .intro-panel {
+    clip-path: inset(0);
+    transition:
+      opacity var(--control-time) ease,
+      clip-path var(--control-time) var(--ease-studio),
+      visibility var(--control-time);
+    transition-delay: 110ms;
+  }
+  .hero-composition[data-state='closed'] .intro-panel {
+    clip-path: inset(0 0 100%);
+    transition-duration: 100ms;
+    transition-delay: 0s;
+  }
+}
 .hero-kicker {
+  contain: inline-size;
   margin-bottom: 14px;
 }
 .hero-title {
@@ -230,9 +258,13 @@ figure {
   padding-top: 8px;
   color: var(--muted);
   font-size: clamp(14px, 1.2vw, 16px);
-  line-height: 1.85;
-  text-align: justify;
+  line-height: 1.68;
   text-wrap: pretty;
+}
+@container (min-width: 420px) {
+  .studio-intro {
+    text-align: justify;
+  }
 }
 .actions {
   display: flex;
@@ -277,8 +309,7 @@ figure {
 }
 .hero-actions {
   display: flex;
-  inline-size: max-content;
-  max-inline-size: 100cqi;
+  contain: inline-size;
   flex-wrap: wrap;
   align-items: center;
   gap: 0 clamp(12px, 3.5cqi, 22px);
@@ -297,6 +328,18 @@ figure {
   font-size: 14px;
   font-weight: 550;
   white-space: nowrap;
+}
+@container (max-width: 325px) {
+  .hero-actions {
+    column-gap: 6px;
+  }
+  .hero-actions .hero-action {
+    font-size: 13px;
+    min-width: calc(4em + 20px);
+  }
+  .hero-actions .action-label {
+    gap: 4px;
+  }
 }
 .intro-trigger svg {
   transition: rotate var(--control-time) var(--ease-studio);
@@ -1147,11 +1190,20 @@ dialog .actions {
     gap: 23px;
     padding: 32px 0 28px;
   }
-  .hero-copy {
-    padding-top: 0;
+  .intro-panel {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition:
+      grid-template-rows var(--control-time) var(--ease-studio),
+      opacity var(--control-time) ease,
+      visibility var(--control-time);
   }
-  .hero-composition {
-    --intro-rise: 16px;
+  .intro-panel > div {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .hero-composition[data-state='closed'] .intro-panel {
+    grid-template-rows: 0fr;
   }
   .hero-title {
     margin-bottom: 14px;
@@ -1255,6 +1307,7 @@ dialog .actions {
   *::before,
   *::after {
     transition-duration: 0s !important;
+    transition-delay: 0s !important;
     animation-duration: 0s !important;
   }
   .reveal,

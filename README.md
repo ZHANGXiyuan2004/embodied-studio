@@ -10,7 +10,7 @@
 
 ### Demo 任务演示
 
-在现有机器人和仿真平台上测试取物、分拣与装配，结合录像和实验日志分析机器人在哪一步遇到了困难。
+我们在仿真和真机上测试机器人能否听指令取物、交接试管或按顺序分拣物品，再对照录像和实验日志，分析每一步的成败。
 
 <table>
   <tr>
@@ -20,41 +20,19 @@
       <a href="https://www.agibot.com.cn/products/X2">灵犀 X2 产品介绍</a>
     </td>
     <td width="25%" align="center" valign="top">
-      <a href="https://xingzhi-embodied-studio.pages.dev/projects/piper/"><img src="public/projects/piper.webp" height="100" alt="松灵 PiPER 六轴机械臂产品图"><br><strong>松灵 PiPER 抓取</strong></a><br>
-      在仿真中规划轨迹，用真机试抓<br>
-      <a href="https://www.agilex.ai/products/piper-6-dof-robotic-arm">松灵 PiPER 产品介绍</a>
-    </td>
-    <td width="25%" align="center" valign="top">
       <a href="https://xingzhi-embodied-studio.pages.dev/projects/fast-wam/"><img src="public/projects/long.jpg" height="100" alt="LIBERO 长程任务中，机械臂将摩卡壶放到炉灶上"><br><strong>Fast-WAM × LIBERO</strong></a><br>
       仿真评测 · 1,943 / 2,000 轮成功<br>
       <a href="https://github.com/fengyixun666/Fast-WAM-LIBERO/blob/main/data/tasks.csv">逐任务结果</a>
     </td>
     <td width="25%" align="center" valign="top">
-      <a href="https://xingzhi-embodied-studio.pages.dev/projects/lingbot-ur5/"><img src="public/projects/red.jpg" height="100" alt="UR5 夹起红柱，准备放入棕盒"><br><strong>LingBot-VA × UR5</strong></a><br>
-      真机分拣 · 13 / 20 轮按序完成<br>
-      <a href="https://github.com/fengyixun666/LingBot-VA-UR5/blob/main/data/trials.csv">逐轮结果</a>
-    </td>
-  </tr>
-  <tr>
-    <td width="25%" align="center" valign="top">
-      <a href="https://xingzhi-embodied-studio.pages.dev/projects/real2sim/"><img src="public/projects/roadmap.png" height="100" alt="Awesome-Real2Sim 的实景转仿真研究路线图"><br><strong>Real2SimLab</strong></a><br>
-      从实拍录像重建仿真场景<br>
-      <a href="https://github.com/Real2SimHub/Real2SimLab">平台代码</a>
-    </td>
-    <td width="25%" align="center" valign="top">
-      <a href="https://xingzhi-embodied-studio.pages.dev/projects/robot-use-agent/"><img src="public/projects/pin.jpg" height="100" alt="仿真中的四个同步视角记录机械手抓起长销"><br><strong>Robot Use Agent</strong></a><br>
-      用中文指令操作仿真界面<br>
-      <a href="https://xingzhi-embodied-studio.pages.dev/projects/pin.mp4">长销抓取录像</a>
-    </td>
-    <td width="25%" align="center" valign="top">
-      <a href="https://xingzhi-embodied-studio.pages.dev/projects/assembly/"><img src="public/projects/assembly.jpg" height="100" alt="两只 Allegro 灵巧手配合将插销送入底座"><br><strong>双手插销装配</strong></a><br>
-      左手固定底座，右手对准孔位<br>
-      <a href="https://xingzhi-embodied-studio.pages.dev/projects/assembly.mp4">双手装配录像</a>
-    </td>
-    <td width="25%" align="center" valign="top">
       <a href="https://xingzhi-embodied-studio.pages.dev/projects/tactile/"><img src="public/projects/taccorl-fig5-handover.jpg" height="100" alt="TacCoRL 论文中两只夹爪交接试管的真机画面"><br><strong>TacCoRL 触觉反馈</strong></a><br>
       借助指尖触觉调整试管姿态<br>
       <a href="https://tac-corl.github.io/">论文与真机演示</a>
+    </td>
+    <td width="25%" align="center" valign="top">
+      <a href="https://xingzhi-embodied-studio.pages.dev/projects/lingbot-ur5/"><img src="public/projects/red.jpg" height="100" alt="UR5 夹起红柱，准备放入棕盒"><br><strong>LingBot-VA × UR5</strong></a><br>
+      真机分拣 · 13 / 20 轮按序完成<br>
+      <a href="https://github.com/fengyixun666/LingBot-VA-UR5/blob/main/data/trials.csv">逐轮结果</a>
     </td>
   </tr>
 </table>
@@ -63,8 +41,6 @@
 
 - **Fast-WAM 仿真评测**　四个任务套件各运行 500 轮，整体成功率为 97.15%。57 次失败中，26 次发生在长程任务。另一组实验固定 Optional-IDM 权重，比较只用首帧和生成未来视频两种推理方式。详见[实验日志](https://github.com/fengyixun666/Fast-WAM-LIBERO/blob/main/docs/engineering.zh-CN.md)和[双壶上灶对照录像](https://github.com/fengyixun666/Fast-WAM-LIBERO/blob/main/assets/media/moka-pots.mp4)。
 - **LingBot-VA 真机分拣**　用双相机采集 65 条示教轨迹，60 条用于微调，5 条用于验证。在同一台架上，机器人按指令先把红柱放进棕盒、再把绿柱放进黑盒的成功率为 65%。对照[逐段日志](https://github.com/fengyixun666/LingBot-VA-UR5/blob/main/data/chunks.csv)和[四轮实拍](https://github.com/fengyixun666/LingBot-VA-UR5/blob/main/assets/media/trials.mp4)，可以看到第 10 轮虽然在黑盒上方松了爪，放进去的却是黄星。
-- **Real2SimLab**　[平台论文](https://arxiv.org/pdf/2611.34849)介绍怎样统一实验条件、离线复现并比较不同方法。[Awesome-Real2Sim](https://github.com/Real2SimHub/Awesome-Real2Sim) 整理了近 300 篇相关论文，可按建模方法、物理现象和评测方式查找。
-- **Robot Use Agent**　[喷壶浇花](https://xingzhi-embodied-studio.pages.dev/projects/water.mp4)来自 DexJoCo 示范录像。[长销抓取](https://xingzhi-embodied-studio.pages.dev/projects/pin.mp4)中，Skydive 根据中文指令切换到指尖相机并启动演示，控制器按预设轨迹驱动机械臂和手指。
 
 ### DIY 自主开发
 

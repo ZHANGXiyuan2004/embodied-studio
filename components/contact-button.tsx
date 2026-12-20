@@ -6,6 +6,8 @@ import { Button } from './animate-ui/primitives/buttons/button';
 import { Copy } from './animate-ui/icons/copy';
 import { Check } from './animate-ui/icons/check';
 
+const copyConfirmation = '已复制微信号';
+
 export function ContactButton({ label = '联系我们' }: { label?: string }) {
   const [result, setResult] = useState<'idle' | 'copied' | 'manual'>('idle');
   const manual = useRef<HTMLInputElement>(null);
@@ -41,7 +43,7 @@ export function ContactButton({ label = '联系我们' }: { label?: string }) {
         onClick={copyWeChat}
       >
         <span className="action-label link-underline">
-          {result === 'copied' ? '已复制' : label}
+          {result === 'copied' ? copyConfirmation : label}
           {result === 'copied' ? (
             <Check size={16} aria-hidden="true" />
           ) : (
@@ -50,7 +52,7 @@ export function ContactButton({ label = '联系我们' }: { label?: string }) {
         </span>
       </Button>
       <span className="sr-only" role="status">
-        {result === 'copied' ? '微信号已复制' : ''}
+        {result === 'copied' ? copyConfirmation : ''}
       </span>
       {result === 'manual' && (
         <label className="manual-contact">
