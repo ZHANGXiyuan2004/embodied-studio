@@ -154,7 +154,7 @@ function Outputs() {
               aria-describedby={output.id + '-description'}
             >
               <h3 className="output-label link-underline" id={output.id + '-title'}>
-                <Icon size={19} animate={false} aria-hidden="true" />
+                <Icon size={19} animation="resource" aria-hidden="true" />
                 {output.title}
               </h3>
               <p className="output-body" id={output.id + '-description'}>{output.body}</p>

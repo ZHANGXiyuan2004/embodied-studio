@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { controlTransition, revealTransition } from '@/lib/motion';
 import { motion, type Variants } from 'motion/react';
 
 import {
@@ -12,7 +13,26 @@ import {
 
 type ClipboardListProps = IconProps<keyof typeof animations>;
 
+function drawLine(delay: number): Variants {
+  return {
+    initial: { pathLength: 1, opacity: 1 },
+    animate: {
+      pathLength: [0, 1],
+      opacity: [0, 1],
+      transition: { ...controlTransition, delay },
+    },
+  };
+}
+
 const animations = {
+  resource: {
+    rect: {},
+    path1: {},
+    path2: drawLine(0),
+    path3: drawLine(0),
+    path4: drawLine(revealTransition.duration - controlTransition.duration),
+    path5: drawLine(revealTransition.duration - controlTransition.duration),
+  } satisfies Record<string, Variants>,
   default: {
     rect: {},
     path1: {},

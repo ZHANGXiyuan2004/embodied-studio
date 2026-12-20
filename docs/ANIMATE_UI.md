@@ -10,7 +10,7 @@
 | 首页按钮 | 三个入口使用 Highlight。微信复制参考 [Copy Button](https://animate-ui.com/docs/primitives/animate-ui/copy-button)，复制成功时在原位切换 Copy 和 Check，剪贴板不可用时提供手动复制框 |
 | [项目展示](https://xingzhi-embodied-studio.pages.dev/#projects) | 项目卡片、详情页返回入口和外链使用 ArrowRight、ArrowLeft 和 ExternalLink |
 | [活动举办](https://xingzhi-embodied-studio.pages.dev/#events) | 活动入口使用 PartyPopper |
-| [内容产出](https://xingzhi-embodied-studio.pages.dev/#outputs) | 入门教程、共建知识库和大群干货总结分别使用 ClipboardList、Layers 和 UsersRound。点击整条链接直接打开对应的飞书文档 |
+| [内容产出](https://xingzhi-embodied-studio.pages.dev/#outputs) | 入门教程、共建知识库和大群干货总结分别使用 ClipboardList、Layers 和 UsersRound 的 `resource` 动画。悬停或键盘聚焦整行时，清单逐行绘制、图层收拢再展开、两个人像依次轻动。各播放一次，标题保持原位 |
 | [合作伙伴](https://xingzhi-embodied-studio.pages.dev/#partners) | 标识和文字位置固定，悬停或键盘聚焦时名称变色，下划线从中心展开 |
 
 ## 交互与时长
@@ -22,7 +22,7 @@
 | 时长 | 用途 |
 | --- | --- |
 | 220 ms | 高亮滑动、文字变色、下划线、链接图标、复制反馈与手机菜单 |
-| 360 ms | 简介展开和收起、章节淡入。桌面标题、简介和箭头共用一个进度值 |
+| 360 ms | 简介展开和收起、章节淡入、内容产出图标。桌面标题、简介和箭头共用一个进度值 |
 | 480 ms | 项目列表与详情间的转场。封面移动和新页面入场同时完成 |
 
 ## 维护

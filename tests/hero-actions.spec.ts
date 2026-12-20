@@ -251,6 +251,36 @@ test('合作伙伴的标识均已加载，链接指向相应机构或报道', as
   }
 });
 
+test('悬停内容产出的说明文字时，左侧图标动一次后复位，标题不移动', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(url + '#outputs');
+  const links = page.locator('.resource-link');
+  await expect(links).toHaveCount(3);
+  for (const link of await links.all()) {
+    const label = link.locator('.output-label');
+    await link.scrollIntoViewIfNeeded();
+    const before = await label.boundingBox();
+    await link.locator('.output-body').hover();
+    const frames = await label.evaluate(async el => {
+      const strokes = [...el.querySelectorAll('svg path, svg circle')];
+      const frames = [];
+      const start = performance.now();
+      do {
+        await new Promise(requestAnimationFrame);
+        const moving = strokes.some(stroke => {
+          const style = getComputedStyle(stroke);
+          return Number(style.opacity) < 0.99 || Math.abs(new DOMMatrix(style.transform).f) > 0.01;
+        });
+        frames.push({ moving, y: el.getBoundingClientRect().y });
+      } while (performance.now() - start < 550);
+      return frames;
+    });
+    expect(frames.some(f => f.moving)).toBe(true);
+    expect(frames.at(-1)!.moving).toBe(false);
+    expect(frames.every(f => f.y === before!.y)).toBe(true);
+  }
+});
+
 test('内容产出直接链接到指定飞书文档，旧章节链接仍可用', async ({ page }) => {
   await page.goto(new URL('#notes', url).href);
   const section = page.getByRole('region', { name: '内容产出', exact: true });

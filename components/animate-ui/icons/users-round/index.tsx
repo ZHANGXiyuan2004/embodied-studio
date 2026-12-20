@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { revealTransition } from '@/lib/motion';
 import { motion, type Variants } from 'motion/react';
 
 import {
@@ -12,7 +13,20 @@ import {
 
 type UsersRoundProps = IconProps<keyof typeof animations>;
 
+function nod(y: number[]): Variants {
+  return {
+    initial: { y: 0 },
+    animate: { y, transition: revealTransition },
+  };
+}
+
 const animations = {
+  resource: {
+    path1: nod([0, -2, 0, 0]),
+    circle: nod([0, -2, 0, 0]),
+    path2: nod([0, 0, -2, 0]),
+    path3: nod([0, 0, -2, 0]),
+  } satisfies Record<string, Variants>,
   default: {
     path1: {
       initial: {

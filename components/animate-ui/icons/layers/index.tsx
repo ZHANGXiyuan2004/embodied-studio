@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { revealTransition } from '@/lib/motion';
 import { motion, type Variants } from 'motion/react';
 
 import {
@@ -12,7 +13,19 @@ import {
 
 type LayersProps = IconProps<keyof typeof animations>;
 
+function fold(distance: number): Variants {
+  return {
+    initial: { y: 0 },
+    animate: { y: [0, distance, 0], transition: revealTransition },
+  };
+}
+
 const animations = {
+  resource: {
+    path1: fold(3),
+    path2: {},
+    path3: fold(-3),
+  } satisfies Record<string, Variants>,
   default: {
     path1: {
       initial: {
