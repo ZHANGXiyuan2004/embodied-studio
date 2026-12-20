@@ -17,4 +17,4 @@
 
 增加图标时，从上述版本的 `icons/<name>/index.tsx` 取对应文件放入 `components/animate-ui/icons/<name>/`，将 registry 导入指向同目录下的本地组件。图标路径与动画变体沿用上游。ActionLink 将整条链接的悬停和键盘焦点传给 AnimateIcon。启用「减少动态效果」时，保留静态图形和焦点提示。
 
-首页通过 Three.js 加载 [MuJoCo Menagerie 的 Franka Emika Panda 模型](https://github.com/google-deepmind/mujoco_menagerie/tree/370c43965323c0944b433b202aac5058b5f907a9/franka_emika_panda)。模型保留七轴关节和双指夹爪，网格经过简化与合并，采用 meshoptimizer 压缩为 GLB。预览图从相同姿态、相机和灯光渲染。鼠标或触屏先选中橙色方块，再点台面放置。键盘使用回车抓放、方向键定位。项目详情进退参考 [Isle & Thorne Collective](https://github.com/codrops/isle-thorne-collective)，支持跨文档 View Transitions 的浏览器会连接列表封面与详情封面。
+首页通过 Three.js 加载 [MuJoCo Menagerie 的 Franka Emika Panda 模型](https://github.com/google-deepmind/mujoco_menagerie/tree/370c43965323c0944b433b202aac5058b5f907a9/franka_emika_panda)。模型保留七轴关节和双指夹爪，网格经过简化与合并，采用 meshoptimizer 压缩为 GLB。场景从右前方斜俯视工作台。夹爪的逆运动学计入了底板厚度，落点通过相机射线与桌面求交获得。静态预览图从同一场景的初始姿态渲染，材质来源见[影像与数据来源](MEDIA.md)。鼠标或触屏先选中橙色方块，再点台面放置。键盘使用回车抓放、方向键定位。项目详情进退参考 [Isle & Thorne Collective](https://github.com/codrops/isle-thorne-collective)，支持跨文档 View Transitions 的浏览器会连接列表封面与详情封面。

@@ -2,6 +2,13 @@
 
 本页对应[项目展示](https://xingzhi-embodied-studio.pages.dev/#projects)和 [README 图册](../README.md)。[项目素材](../public/projects/)来自工作室介绍、实际实验记录、产品资料和论文。网页中的统计图按表格数据绘制。示范录像、实机测试和设计参考在各项目中分别标注。
 
+## 首页 Franka 抓放工作台
+
+[Franka Panda 模型与预览图](../public/third-party-notices.txt)沿用 Apache-2.0 许可。预览图由交互场景的初始帧直接渲染。三维桌板、固定座、螺栓和线缆由 [Three.js 场景代码](../components/arm/workbench.ts)构建。工作台是仿真演示，室内背景取自以下全景素材。
+
+- `arm/oak.webp` 使用 Jenelle van Heerden 的 [Oak Veneer 03](https://polyhaven.com/a/oak_veneer_03) 漫反射贴图。
+- `arm/studio.webp` 使用 Greg Zaal 的 [Poly Haven Studio](https://polyhaven.com/a/poly_haven_studio) 室内全景，转成 sRGB WebP，用于环境反射和背景虚化。两张贴图均遵循 [Poly Haven 的 CC0 许可](https://polyhaven.com/license)。
+
 ## Demo 任务演示
 
 | 项目 | 素材和出处 |

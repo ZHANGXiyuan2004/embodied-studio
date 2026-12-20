@@ -83,11 +83,11 @@ export function ArmScene() {
         <img
           className="scene-poster"
           src={base + '/franka-panda.webp'}
-          alt="Franka Panda 七轴机械臂、双指夹爪与台面上的橙色方块"
+          alt="从右前方斜看橡木工作台，Franka Panda 机械臂的双指夹爪悬在橙色方块上方"
           hidden={ready}
           fetchPriority="high"
-          width={1894}
-          height={1214}
+          width={1788}
+          height={1200}
         />
         <canvas
           ref={ref}

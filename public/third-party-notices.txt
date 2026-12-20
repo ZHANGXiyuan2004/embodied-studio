@@ -958,6 +958,15 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ====================================================================
+Franka workbench textures — CC0 1.0
+Oak Veneer 03 by Jenelle van Heerden (1K diffuse, converted to WebP)
+https://polyhaven.com/a/oak_veneer_03
+Poly Haven Studio by Greg Zaal (1K panorama, converted to sRGB WebP)
+https://polyhaven.com/a/poly_haven_studio
+https://polyhaven.com/license
+https://creativecommons.org/publicdomain/zero/1.0/
+
+====================================================================
 Franka Emika Panda — model and rendered poster
 Source: https://github.com/google-deepmind/mujoco_menagerie/tree/370c43965323c0944b433b202aac5058b5f907a9/franka_emika_panda
 Derived from https://github.com/frankarobotics/franka_ros/tree/develop/franka_description
