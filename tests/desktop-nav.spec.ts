@@ -10,7 +10,14 @@ test('从项目展示点击内容产出，下划线在滚动期间不会折返',
   const outputs = nav.getByRole('link', { name: '内容产出' });
   const line = outputs.locator('.link-underline');
   await expect(projects).toHaveAttribute('aria-current', 'location');
+  const highlight = nav.locator('.action-highlight');
+  await expect(highlight).toHaveCSS('opacity', '1');
+  const surface = await highlight.elementHandle();
   await outputs.hover();
+  await expect.poll(async () => Math.abs(
+    (await highlight.boundingBox())!.x - (await outputs.boundingBox())!.x,
+  )).toBeLessThan(0.5);
+  expect(await highlight.evaluate((node, initial) => node === initial, surface)).toBe(true);
   await expect.poll(() => line.evaluate(el =>
     new DOMMatrix(getComputedStyle(el, '::after').transform).a,
   )).toBe(1);
@@ -46,5 +53,5 @@ test('从项目展示点击内容产出，下划线在滚动期间不会折返',
   const height = await page.locator('body').evaluate(el => el.scrollHeight);
   await page.mouse.wheel(0, -height);
   await expect(nav.locator('[aria-current]')).toHaveCount(0);
-  await expect(nav.locator('[data-highlighted]')).toHaveCount(0);
+  await expect(nav.locator('[data-active="true"]')).toHaveCount(0);
 });

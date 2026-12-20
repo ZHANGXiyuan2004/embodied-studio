@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { controlTransition } from '@/lib/motion';
 import { motion, type Variants } from 'motion/react';
 
 import {
@@ -25,11 +26,7 @@ const animations = {
         x: -2.35,
         y: 0.35,
         transformOrigin: 'top right',
-        transition: {
-          type: 'spring',
-          stiffness: 200,
-          damping: 20,
-        },
+        transition: controlTransition,
       },
     },
     line2: {
@@ -38,10 +35,7 @@ const animations = {
       },
       animate: {
         opacity: 0,
-        transition: {
-          ease: 'easeInOut',
-          duration: 0.2,
-        },
+        transition: controlTransition,
       },
     },
     line3: {
@@ -55,11 +49,7 @@ const animations = {
         x: -2.35,
         y: -0.35,
         transformOrigin: 'bottom right',
-        transition: {
-          type: 'spring',
-          stiffness: 200,
-          damping: 20,
-        },
+        transition: controlTransition,
       },
     },
   } satisfies Record<string, Variants>,

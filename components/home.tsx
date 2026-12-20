@@ -1,6 +1,7 @@
 'use client';
 
 import { Accordion } from 'radix-ui';
+import { ActionGroup, ActionItem } from './action-group';
 import { ActionLink } from './action-link';
 import { ArrowRight } from './animate-ui/icons/arrow-right';
 import { ExternalLink } from './animate-ui/icons/external-link';
@@ -153,7 +154,7 @@ function Outputs() {
               aria-describedby={output.id + '-description'}
             >
               <h3 className="output-label link-underline" id={output.id + '-title'}>
-                <Icon size={19} aria-hidden="true" />
+                <Icon size={19} animate={false} aria-hidden="true" />
                 {output.title}
               </h3>
               <p className="output-body" id={output.id + '-description'}>{output.body}</p>
@@ -195,7 +196,7 @@ function Directory({
           {entries.map((entry) => (
             <li key={entry.id}>
               {entry.link ? (
-                <ActionLink className="lift-action partner-link" href={entry.link.href} title={entry.link.title}>
+                <ActionLink className="partner-link" href={entry.link.href} title={entry.link.title}>
                   <img
                     src={base + entry.link.logo}
                     alt=""
@@ -243,21 +244,27 @@ export function Home() {
                 <span><strong>700+</strong> 开源社区成员</span>
                 <span><strong>40+</strong> 核心团队成员</span>
               </div>
-              <div className="hero-actions">
+              <ActionGroup className="hero-actions">
                 <Accordion.Header>
-                  <Accordion.Trigger className="hero-action lift-action intro-trigger">
-                    <span className="action-label link-underline">
-                      工作室简介 <ChevronDown size={16} aria-hidden="true" />
-                    </span>
-                  </Accordion.Trigger>
+                  <ActionItem value="intro" asChild>
+                    <Accordion.Trigger className="hero-action intro-trigger">
+                      <span className="action-label">
+                        工作室简介 <ChevronDown size={16} aria-hidden="true" />
+                      </span>
+                    </Accordion.Trigger>
+                  </ActionItem>
                 </Accordion.Header>
-                <ActionLink className="hero-action lift-action" href={associationUrl}>
-                  <span className="action-label link-underline">
-                    浏览社团 <ExternalLink size={16} aria-hidden="true" />
-                  </span>
-                </ActionLink>
-                <ContactButton />
-              </div>
+                <ActionItem value="association" asChild>
+                  <ActionLink className="hero-action" href={associationUrl}>
+                    <span className="action-label">
+                      浏览社团 <ExternalLink size={16} aria-hidden="true" />
+                    </span>
+                  </ActionLink>
+                </ActionItem>
+                <ActionItem value="contact" asChild>
+                  <ContactButton />
+                </ActionItem>
+              </ActionGroup>
             </div>
             <div className="intro-panel">
               <Accordion.Content forceMount>

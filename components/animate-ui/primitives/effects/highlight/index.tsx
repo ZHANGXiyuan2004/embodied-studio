@@ -171,28 +171,25 @@ function Highlight<T extends React.ElementType = 'div'>({
     boundsOffsetHeight,
   ]);
 
-  const [activeValue, setActiveValue] = React.useState<string | null>(
-    value ?? defaultValue ?? null,
+  const [internalValue, setInternalValue] = React.useState<string | null>(
+    defaultValue ?? null,
   );
+  const activeValue = value === undefined ? internalValue : value;
   const [boundsState, setBoundsState] = React.useState<Bounds | null>(null);
   const [activeClassNameState, setActiveClassNameState] =
     React.useState<string>('');
 
   const safeSetActiveValue = (id: string | null) => {
-    setActiveValue((prev) => {
-      if (prev !== id) {
-        onValueChange?.(id);
-        return id;
-      }
-      return prev;
-    });
+    if (activeValue === id) return;
+    if (value === undefined) setInternalValue(id);
+    onValueChange?.(id);
   };
 
   const safeSetBoundsRef = React.useRef<
     ((bounds: DOMRect) => void) | undefined
   >(undefined);
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     safeSetBoundsRef.current = (bounds: DOMRect) => {
       if (!localRef.current) return;
 
@@ -220,18 +217,13 @@ function Highlight<T extends React.ElementType = 'div'>({
     };
   });
 
-  const safeSetBounds = (bounds: DOMRect) => {
+  const safeSetBounds = React.useCallback((bounds: DOMRect) => {
     safeSetBoundsRef.current?.(bounds);
-  };
+  }, []);
 
   const clearBounds = React.useCallback(() => {
     setBoundsState((prev) => (prev === null ? prev : null));
   }, []);
-
-  React.useEffect(() => {
-    if (value !== undefined) setActiveValue(value);
-    else if (defaultValue !== undefined) setActiveValue(defaultValue);
-  }, [value, defaultValue]);
 
   const id = React.useId();
 
@@ -265,6 +257,7 @@ function Highlight<T extends React.ElementType = 'div'>({
           <AnimatePresence initial={false} mode="wait">
             {boundsState && (
               <motion.div
+                aria-hidden="true"
                 data-slot="motion-highlight"
                 animate={{
                   top: boundsState.top,
@@ -468,6 +461,13 @@ function HighlightItem<T extends React.ElementType>({
     } else if (!activeValue) clearBounds();
 
     if (shouldUpdateBounds) return () => cancelAnimationFrame(rafId);
+    // A copied label or a new breakpoint can resize an active item in place.
+    if (isActive && localRef.current) {
+      const observer = new ResizeObserver(updateBounds);
+      observer.observe(localRef.current);
+      if (localRef.current.parentElement) observer.observe(localRef.current.parentElement);
+      return () => observer.disconnect();
+    }
   }, [
     mode,
     isActive,
@@ -484,7 +484,7 @@ function HighlightItem<T extends React.ElementType>({
 
   const dataAttributes = {
     'data-active': isActive ? 'true' : 'false',
-    'aria-selected': element.type === 'a' ? undefined : isActive,
+    'aria-selected': element.type === 'a' || (mode === 'parent' && asChild) ? undefined : isActive,
     'data-disabled': isDisabled,
     'data-value': childValue,
     'data-highlight': true,

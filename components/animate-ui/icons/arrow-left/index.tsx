@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { controlTransition } from '@/lib/motion';
 import { motion, type Variants } from 'motion/react';
 
 import {
@@ -17,11 +18,11 @@ const animations = {
     group: {
       initial: {
         x: 0,
-        transition: { ease: 'easeInOut', duration: 0.3 },
+        transition: controlTransition,
       },
       animate: {
         x: '-25%',
-        transition: { ease: 'easeInOut', duration: 0.3 },
+        transition: controlTransition,
       },
     },
     path1: {},

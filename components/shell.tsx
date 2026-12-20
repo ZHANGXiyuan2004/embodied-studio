@@ -7,6 +7,7 @@ import {
   type MouseEvent,
 } from 'react';
 import { MotionConfig } from 'motion/react';
+import { ActionGroup, ActionItem } from './action-group';
 import { ActionLink } from './action-link';
 import { ExternalLink } from './animate-ui/icons/external-link';
 import { Layers } from './animate-ui/icons/layers';
@@ -193,15 +194,10 @@ function MobileNav({
 }
 export function Shell({ children }: { children: ReactNode }) {
   const [active, setActive] = useState('');
-  const [hovered, setHovered] = useState('');
-  const [focused, setFocused] = useState('');
-  const highlighted = hovered || focused || active;
   const scrollingTo = useRef<string | null>(null);
   function selectSection(id: string) {
     scrollingTo.current = id;
     setActive(id);
-    setFocused('');
-    setHovered('');
   }
   useEffect(() => {
     const main = document.querySelector('main');
@@ -302,7 +298,7 @@ export function Shell({ children }: { children: ReactNode }) {
     };
   }, []);
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="user" transition={controlTransition}>
       <a className="skip" href="#main">
         跳至正文
       </a>
@@ -326,36 +322,21 @@ export function Shell({ children }: { children: ReactNode }) {
             </span>
           </a>
           <div className="header-right">
-            <nav
-              id="nav-links"
-              aria-label="主导航"
-              onPointerLeave={() => setHovered('')}
-              onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget))
-                  setFocused('');
-              }}
-              className="nav"
-            >
-              <div className="nav-items">
+            <nav id="nav-links" aria-label="主导航" className="nav">
+              <ActionGroup className="nav-items" current={active}>
                 {nav.map(({ id, title, icon: Icon }) => (
-                  <a
-                    key={id}
-                    href={base + '/#' + id}
-                    aria-current={active === id ? 'location' : undefined}
-                    data-highlighted={highlighted === id || undefined}
-                    onPointerEnter={(event) => {
-                      if (event.pointerType !== 'touch') setHovered(id);
-                    }}
-                    onFocus={(event) => {
-                      if (event.currentTarget.matches(':focus-visible')) setFocused(id);
-                    }}
-                    onClick={(event) => followSection(event, selectSection)}
-                  >
-                    <Icon size={15} aria-hidden="true" />
-                    <span className="link-underline">{title}</span>
-                  </a>
+                  <ActionItem asChild key={id} value={id}>
+                    <a
+                      href={base + '/#' + id}
+                      aria-current={active === id ? 'location' : undefined}
+                      onClick={(event) => followSection(event, selectSection)}
+                    >
+                      <Icon size={15} aria-hidden="true" />
+                      <span className="link-underline">{title}</span>
+                    </a>
+                  </ActionItem>
                 ))}
-              </div>
+              </ActionGroup>
             </nav>
             <ActionLink
               className="github-link"

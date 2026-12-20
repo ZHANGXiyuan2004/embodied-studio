@@ -18,9 +18,6 @@
   --muted: #62665e;
   --line: #dedfd8;
   --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
-  --ease-studio: cubic-bezier(0.22, 1, 0.36, 1);
-  --control-time: 240ms;
-  --page-time: 420ms;
   --surface: #fff;
   --field: #f4f4ef;
   --accent-ink: #a34824;
@@ -161,7 +158,6 @@ figure {
   isolation: isolate;
   border-radius: var(--control-radius);
 }
-.nav a:hover,
 .nav a[aria-current] {
   color: var(--ink);
 }
@@ -208,7 +204,7 @@ figure {
   initial-value: 0;
 }
 .hero-composition {
-  --intro-motion: 360ms cubic-bezier(0.4, 0, 0.25, 1);
+  --intro-motion: var(--reveal-time) var(--ease-travel);
   --intro-progress: 0;
   inline-size: max-content;
   max-inline-size: 100%;
@@ -288,6 +284,12 @@ figure {
   background: var(--ink);
   color: white;
 }
+.solid,
+.outline,
+.menu-button,
+.github-link {
+  transition: background-color var(--control-time) var(--ease-studio);
+}
 .solid:hover {
   background: #41433c;
 }
@@ -306,14 +308,18 @@ figure {
   font-size: 13px;
   font-weight: 500;
 }
+.action-group:has(.hero-actions) {
+  contain: inline-size;
+}
 .hero-actions {
   display: flex;
-  contain: inline-size;
+  width: fit-content;
   flex-wrap: wrap;
   align-items: center;
   gap: 0 clamp(12px, 3.5cqi, 22px);
 }
 .hero-action {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: flex-start;
@@ -343,8 +349,41 @@ figure {
 .intro-trigger svg {
   rotate: calc(180deg * var(--intro-progress));
 }
-.lift-action {
-  --action-rise: 0px;
+/* Animate one surface per group, keeping the labels and hit areas fixed. */
+.action-highlight {
+  pointer-events: none;
+}
+.action-highlight::before {
+  content: '';
+  position: absolute;
+  inset: 3px 0;
+  border-radius: var(--control-radius);
+  background: #f6ece3;
+}
+.action-group:has(.hero-actions) .action-highlight::before {
+  inset: 5px -7px;
+}
+.hero-action,
+.partner-link .action-label,
+.output-label,
+.resource-link svg {
+  transition: color var(--control-time) var(--ease-studio);
+}
+.action-group [data-active='true'],
+.partner-link:focus-visible .action-label,
+.contact-button[data-copied] {
+  color: var(--accent-ink);
+}
+.hero-actions .action-label {
+  --underline-scale: 0;
+}
+.copy-symbol {
+  display: grid;
+  width: 16px;
+  height: 16px;
+}
+.copy-symbol > span {
+  grid-area: 1 / 1;
 }
 .action-label {
   display: inline-flex;
@@ -372,34 +411,20 @@ figure {
 :where(a, button):focus-visible {
   --underline-scale: 1;
 }
-/* Move the visible parts while keeping the pointer target stationary. */
-.lift-action .action-label,
-.lift-action > img {
-  translate: 0 var(--action-rise);
-  transition: translate var(--control-time) var(--ease-studio);
-}
-.lift-action:focus-visible {
-  --action-rise: -3px;
-}
 @media (hover: hover) {
   :where(a, button):hover {
     --underline-scale: 1;
   }
-  .lift-action:hover {
-    --action-rise: -3px;
+  .partner-link:hover .action-label {
+    color: var(--accent-ink);
   }
 }
 .nav a {
   --underline-scale: 0;
 }
-.nav a[data-highlighted],
+.nav a[data-active='true'],
 .mobile-nav-panel a[aria-current] {
   --underline-scale: 1;
-}
-@media (prefers-reduced-motion: reduce) {
-  .lift-action:is(:hover, :focus-visible) {
-    --action-rise: 0px;
-  }
 }
 .scene-play {
   display: inline-flex;
@@ -1672,12 +1697,12 @@ dialog .actions {
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .project-card:hover .project-photo {
-    transform: scale(1.035);
+    transform: scale(1.025);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .project-card:focus-visible .project-photo {
-    transform: scale(1.035);
+    transform: scale(1.025);
   }
 }
 
@@ -1687,8 +1712,8 @@ dialog .actions {
   }
   ::view-transition-group(project-cover) {
     z-index: 2;
-    animation-duration: 560ms;
-    animation-timing-function: cubic-bezier(0.35, 0, 0.2, 1);
+    animation-duration: var(--page-time);
+    animation-timing-function: var(--ease-travel);
   }
   ::view-transition-image-pair(project-cover) {
     overflow: clip;
@@ -1706,10 +1731,10 @@ dialog .actions {
     animation: none;
   }
   ::view-transition-new(project-cover) {
-    animation: cover-handoff 180ms ease-in-out 50ms both;
+    animation: cover-handoff var(--control-time) var(--ease-travel) both;
   }
   :root:active-view-transition-type(project-return)::view-transition-new(project-cover) {
-    animation-delay: 300ms;
+    animation-delay: calc(var(--page-time) - var(--control-time));
   }
   ::view-transition-group(studio-header) {
     z-index: 3;
@@ -1725,7 +1750,7 @@ dialog .actions {
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: var(--page-time);
-    animation-timing-function: var(--ease-studio);
+    animation-timing-function: var(--ease-travel);
     animation-fill-mode: both;
     mix-blend-mode: normal;
   }
@@ -1753,11 +1778,12 @@ dialog .actions {
   }
   :root:active-view-transition-type(project)::view-transition-old(root) {
     z-index: 0;
-    animation: project-page-leave 200ms ease-in both;
+    animation: project-page-leave var(--control-time) var(--ease-travel) both;
   }
   :root:active-view-transition-type(project)::view-transition-new(root) {
     z-index: 1;
-    animation: project-page-enter 400ms cubic-bezier(0.2, 0.65, 0.3, 1) 90ms both;
+    animation: project-page-enter var(--reveal-time) var(--ease-studio)
+      calc(var(--page-time) - var(--reveal-time)) both;
   }
 }
 @keyframes cover-handoff {

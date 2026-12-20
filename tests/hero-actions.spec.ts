@@ -28,37 +28,62 @@ test('标题在手机、平板和桌面都保持一行，且落在标题栏内',
   }
 });
 
-test('首页按钮与伙伴链接上浮并从中间展开下划线，点击区域保持稳定', async ({ page }) => {
+test('首页按钮共享高亮，悬停和键盘操作时文字与伙伴标识保持原位', async ({ page }) => {
   await page.goto(url);
+  const actions = page.locator('.hero-actions .hero-action');
+  const highlight = page.locator('.hero-copy .action-highlight');
   const browse = page.getByRole('link', { name: '浏览社团' });
   const contact = page.getByRole('button', { name: '联系我们' });
-  const partner = page.locator('#partners a').first();
   const firstBox = (await browse.boundingBox())!;
   const secondBox = (await contact.boundingBox())!;
   expect(firstBox.width).toEqual(secondBox.width);
   expect(firstBox.height).toEqual(secondBox.height);
-
-  for (const action of [browse, contact, partner]) {
-    await action.scrollIntoViewIfNeeded();
-    const resting = (await action.boundingBox())!;
+  for (const action of await actions.all()) {
     const label = action.locator('.action-label');
-    const scale = () => label.evaluate(el =>
-      new DOMMatrix(getComputedStyle(el, '::after').transform).a,
-    );
-    expect(await scale()).toBe(0);
+    const resting = await action.boundingBox();
+    const text = await label.boundingBox();
     await action.hover();
-    await expect.poll(scale).toBe(1);
-    await expect(label).toHaveCSS('translate', '0px -3px');
-    const origin = await label.evaluate(el => parseFloat(getComputedStyle(el, '::after').transformOrigin));
-    expect(origin).toBeCloseTo((await label.boundingBox())!.width / 2, 1);
+    await expect(action).toHaveAttribute('data-active', 'true');
+    await expect(highlight).toHaveCSS('opacity', '1');
+    await expect.poll(async () => {
+      const box = (await highlight.boundingBox())!;
+      return Math.max(Math.abs(box.x - resting!.x), Math.abs(box.width - resting!.width));
+    }).toBeLessThan(0.5);
     expect(await action.boundingBox()).toEqual(resting);
-    if (action !== contact) {
-      await expect.poll(() => action.locator('svg g').first().evaluate(
-        el => new DOMMatrix(getComputedStyle(el).transform).e,
-      )).toBeGreaterThan(1);
-    }
-    await page.mouse.move(0, 0);
-    await expect.poll(scale).toBe(0);
+    expect(await label.boundingBox()).toEqual(text);
+  }
+  await page.mouse.move(0, 0);
+  await expect(highlight).toHaveCount(0);
+  await browse.press('Tab');
+  await expect(contact).toBeFocused();
+  await expect(contact).toHaveAttribute('data-active', 'true');
+  await expect(highlight).toHaveCSS('opacity', '1');
+  await expect(contact.locator('.action-label')).toHaveCSS('translate', 'none');
+
+  const partner = page.locator('#partners a').first();
+  await partner.scrollIntoViewIfNeeded();
+  const contents = partner.locator('img, .action-label');
+  const positions = () => contents.evaluateAll(els => els.map(el => el.getBoundingClientRect().y));
+  const before = await positions();
+  await partner.hover();
+  await expect.poll(() => partner.locator('svg g').first().evaluate(
+    el => new DOMMatrix(getComputedStyle(el).transform).e,
+  )).toBeGreaterThan(1);
+  await expect.poll(() => partner.locator('.action-label').evaluate(
+    el => new DOMMatrix(getComputedStyle(el, '::after').transform).a,
+  )).toBe(1);
+  expect(await positions()).toEqual(before);
+});
+
+test('触屏点按后不残留悬停高亮', async ({ browser }) => {
+  const page = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto(url);
+    await page.locator('.intro-trigger').tap();
+    await expect(page.locator('.intro-panel')).toHaveCSS('opacity', '1');
+    await expect(page.locator('.hero-copy .action-highlight')).toHaveCount(0);
+  } finally {
+    await page.close();
   }
 });
 

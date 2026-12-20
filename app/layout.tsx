@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Shell } from '@/components/shell';
 import { base, studioName, studioEnglishName } from '@/lib/studio';
+import { motionVariables } from '@/lib/motion';
 import './globals.css';
 export const metadata: Metadata = {
   title: {
@@ -55,7 +56,7 @@ const projectTransitions = `
 `;
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-CN">
+    <html lang="zh-CN" style={motionVariables}>
       <head>
         {/* Cross-document transitions need the opt-in before the first paint, even on a cold CDN load. */}
         <style>

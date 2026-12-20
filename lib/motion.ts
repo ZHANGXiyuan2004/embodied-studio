@@ -1,4 +1,18 @@
-// Match the CSS transition curve in globals.css.
-export const studioEase: [number, number, number, number] = [0.22, 1, 0.36, 1];
-export const controlTransition = { duration: 0.24, ease: studioEase };
-export const revealTransition = { duration: 0.48, ease: studioEase };
+import type { CSSProperties } from 'react';
+
+// CSS and Motion share one clock for each kind of interaction.
+const control = 220;
+const reveal = 360;
+const page = 480;
+const ease: [number, number, number, number] = [0.25, 0.8, 0.3, 1];
+const travel: [number, number, number, number] = [0.4, 0, 0.25, 1];
+
+export const controlTransition = { duration: control / 1000, ease };
+export const revealTransition = { duration: reveal / 1000, ease: travel };
+export const motionVariables = {
+  '--control-time': control + 'ms',
+  '--reveal-time': reveal + 'ms',
+  '--page-time': page + 'ms',
+  '--ease-studio': 'cubic-bezier(' + ease.join(',') + ')',
+  '--ease-travel': 'cubic-bezier(' + travel.join(',') + ')',
+} as CSSProperties;
